@@ -13,6 +13,7 @@ module Aikotoba
 
     def new
       @account = build_account({email: "", password: ""})
+      aikotoba_render "aikotoba/recoveries/new"
     end
 
     def create
@@ -29,6 +30,7 @@ module Aikotoba
 
     def edit
       @account = find_by_has_token_account!(params)
+      aikotoba_render "aikotoba/recoveries/edit"
     end
 
     def update
@@ -37,7 +39,7 @@ module Aikotoba
       redirect_to success_recovered_path, flash: {notice: success_recovered_message}
     rescue ActiveRecord::RecordInvalid
       flash[:alert] = failed_message
-      render :edit, status: :unprocessable_entity
+      aikotoba_render "aikotoba/recoveries/edit", status: :unprocessable_entity
     end
 
     private

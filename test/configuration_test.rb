@@ -52,6 +52,7 @@ class Aikotoba::ConfigurationTest < ActiveSupport::TestCase
     config = Aikotoba::Configuration.new
 
     assert_equal "ApplicationController", config.parent_controller
+    assert_nil config.page_renderer
     assert_equal 7.days, config.session_expiry
     assert config.registerable
     assert_not config.confirmable

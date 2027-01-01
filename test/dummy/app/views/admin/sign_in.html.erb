@@ -1,0 +1,9 @@
+<%# NOTE: Drawn by page_renderer in test/controllers/page_renderer_test.rb. %>
+<div class="admin-sign-in">
+  <p><%= alert %></p>
+  <%= form_with model: @account, method: :post, url: aikotoba_scoped_path(:create_session_path) do |f| %>
+    <%= f.email_field :email, required: true, autocomplete: :email %>
+    <%= f.password_field :password, required: true, autocomplete: "current-password" %>
+    <%= f.submit "Sign in as admin" %>
+  <% end %>
+</div>

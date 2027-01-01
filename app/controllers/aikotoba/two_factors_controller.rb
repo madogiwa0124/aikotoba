@@ -22,6 +22,7 @@ module Aikotoba
     before_action :require_two_factor_in_progress
 
     def new
+      aikotoba_render "aikotoba/two_factors/new"
     end
 
     # NOTE: Three outcomes, all for the account that passed the password: the code matched
@@ -37,7 +38,7 @@ module Aikotoba
         redirect_to after_sign_in_path, notice: successed_message
       elsif two_factor.challenge_active?(**options)
         flash.now[:alert] = failed_message
-        render :new, status: :unprocessable_entity
+        aikotoba_render "aikotoba/two_factors/new", status: :unprocessable_entity
       else
         aikotoba_two_factor_challenge_store.clear
         redirect_to aikotoba_scoped_path(:new_session_path), alert: expired_message

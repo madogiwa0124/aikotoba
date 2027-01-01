@@ -13,6 +13,7 @@ module Aikotoba
 
     def show
       set_pending_credential
+      aikotoba_render "aikotoba/totps/show"
     end
 
     # NOTE: Already on (the form sent twice, or from another tab) isn't a wrong code: it shows
@@ -23,7 +24,7 @@ module Aikotoba
       else
         set_pending_credential
         flash.now[:alert] = failed_message
-        render :show, status: :unprocessable_entity
+        aikotoba_render "aikotoba/totps/show", status: :unprocessable_entity
       end
     end
 
@@ -33,7 +34,7 @@ module Aikotoba
       else
         set_pending_credential
         flash.now[:alert] = failed_message
-        render :show, status: :unprocessable_entity
+        aikotoba_render "aikotoba/totps/show", status: :unprocessable_entity
       end
     end
 
