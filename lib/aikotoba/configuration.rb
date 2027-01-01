@@ -8,7 +8,7 @@ module Aikotoba
   # NOTE: Every setting, set through Aikotoba.configure and read through Aikotoba.xxx.
   class Configuration
     SETTINGS = %i[
-      parent_controller parent_mailer mailer_sender email_format password_pepper
+      parent_controller page_renderer parent_mailer mailer_sender email_format password_pepper
       password_length_range session_expiry sign_in_rate_limit_options
       registerable registration_rate_limit_options
       confirmable confirmation_token_expiry confirmation_rate_limit_options
@@ -24,6 +24,8 @@ module Aikotoba
 
     def initialize
       @parent_controller = "ApplicationController"
+      # NOTE: The name of a parent_controller method that draws Aikotoba's pages; nil uses the views.
+      @page_renderer = nil
       @parent_mailer = "ActionMailer::Base"
       @mailer_sender = "from@example.com"
       @email_format = /\A[^\s]+@[^\s]+\z/

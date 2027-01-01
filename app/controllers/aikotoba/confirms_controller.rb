@@ -13,6 +13,7 @@ module Aikotoba
 
     def new
       @account = build_account({email: "", password: ""})
+      aikotoba_render "aikotoba/confirms/new"
     end
 
     def create

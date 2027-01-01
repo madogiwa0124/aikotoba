@@ -15,6 +15,7 @@ module Aikotoba
     def new
       return redirect_to after_sign_in_path if aikotoba_current_account
       @account = build_account({email: "", password: ""})
+      aikotoba_render "aikotoba/sessions/new"
     end
 
     def create
@@ -28,7 +29,7 @@ module Aikotoba
       else
         @account = build_account({email: "", password: ""})
         flash[:alert] = failed_message
-        render :new, status: :unprocessable_entity
+        aikotoba_render "aikotoba/sessions/new", status: :unprocessable_entity
       end
     end
 

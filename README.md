@@ -467,6 +467,7 @@ Aikotoba.configure do |config|
   # ============================================
 
   config.parent_controller = "ApplicationController"
+  config.page_renderer = nil  # A parent_controller method that draws the pages (see "Change how the pages are drawn")
   config.parent_mailer = "ActionMailer::Base"
   config.mailer_sender = "from@example.com"
   config.email_format = /\A[^\s]+@[^\s]+\z/
@@ -637,6 +638,55 @@ Aikotoba::Account.create_by!(attributes: {email: "admin@example.com", password: 
 
 All Messages are managed by `i18n` and can be freely overridden.
 
+### Change how the pages are drawn
+
+To change the HTML of a page, put a view of your own at the same path, such as `app/views/aikotoba/sessions/new.html.erb`. The layout is `app/views/layouts/aikotoba/application`, unless your `parent_controller` sets another with `layout`. None of this needs a setting.
+
+When a view at that path isn't enough, draw the page yourself: set `page_renderer` to the name of a method in your `parent_controller`. This one gives the `admin` scope a sign in page and a layout of its own:
+
+```ruby
+Aikotoba.configure do |config|
+  config.page_renderer = :render_aikotoba_page
+end
+```
+
+```ruby
+class ApplicationController < ActionController::Base
+  private
+
+  def render_aikotoba_page(page, **options)
+    if page == "aikotoba/sessions/new" && aikotoba_scope.admin?
+      render "admin/sign_in", layout: "application", **options
+    else
+      render page, **options
+    end
+  end
+end
+```
+
+Your method is called instead of `render`, with the same arguments: the page's view, then options such as `status: :unprocessable_entity` when a form is shown again after a failure. Pass the options on, and for a page you don't draw yourself, call `render` with all of them, as the `else` above does.
+
+It can call `render` with anything Rails accepts, for example:
+
+- another template or layout, as above
+- an object that responds to `render_in`, such as a ViewComponent: `render SignInComponent.new(alert: alert), **options`
+- an element for JavaScript to mount a component on: `render html: helpers.tag.div(id: "sign-in"), layout: true, **options`
+
+It runs in Aikotoba's controller, so it can also use the instance variables the views use:
+
+| Page | Shown by | Instance variables |
+| --- | --- | --- |
+| `"aikotoba/sessions/new"` | Sign in | `@account` |
+| `"aikotoba/accounts/new"` | Sign up | `@account`, with `errors` after a failure |
+| `"aikotoba/confirms/new"` | Request a confirmation email | `@account` |
+| `"aikotoba/unlocks/new"` | Request an unlock email | `@account` |
+| `"aikotoba/recoveries/new"` | Request a password reset email | `@account` |
+| `"aikotoba/recoveries/edit"` | Reset the password | `@account`, with `errors` after a failure |
+| `"aikotoba/two_factors/new"` | Enter the second factor | `@two_factor_strategy`, e.g. `"totp"` |
+| `"aikotoba/totps/show"` | Set up TOTP, or turn it off | `@credential`, `nil` once TOTP is set up |
+
+Your form submits the same parameters as the view it replaces, and Rails' CSRF token. Emails are not pages: change them with views.
+
 ### Manually create an `Aikotoba::Account` for authentication.
 
 By running the following script, you can hash and store passwords.
@@ -680,7 +730,7 @@ admin.account #=> Aikotoba::Account instance
 
 ### Do something before, after, or on failure
 
-Aikotoba's controllers have no methods to override. Pick the tool by what you need:
+Aikotoba's controllers have no methods to override. Pick the tool by what you need (to change only how a page looks, see [Change how the pages are drawn](#change-how-the-pages-are-drawn)):
 
 - **React to something that happened** (log it, send it to an audit trail, alert on it): subscribe to the [Events](#events). They are reported from every caller, so you don't need to touch any controller. A failed sign in is one too (`sign_in_failed`), but a sign in refused by a [rate limit](#rate-limiting) is not.
 - **Stop a request before Aikotoba handles it** (block an IP, require a feature flag): add a `before_action` to your `ApplicationController`. Aikotoba's controllers inherit it (`config.parent_controller`), so it runs before them. `is_a?(Aikotoba::ApplicationController)` limits it to Aikotoba's pages, sign in, sign up, the two-factor page and the token pages alike:

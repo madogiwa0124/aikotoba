@@ -13,6 +13,7 @@ module Aikotoba
 
     def new
       @account = build_account({email: "", password: ""})
+      aikotoba_render "aikotoba/accounts/new"
     end
 
     def create
@@ -21,7 +22,7 @@ module Aikotoba
       redirect_to after_sign_up_path, flash: {notice: successed_message}
     rescue ActiveRecord::RecordInvalid
       flash[:alert] = failed_message
-      render :new, status: :unprocessable_entity
+      aikotoba_render "aikotoba/accounts/new", status: :unprocessable_entity
     end
 
     private
